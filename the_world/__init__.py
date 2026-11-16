@@ -22,7 +22,9 @@ def create_app(config_name="development"):
     print("create_app called with config_name", config_name)
 
     from .models import characters_bp
+    from .routes.health import health_bp
 
+    app.register_blueprint(health_bp)
     app.register_blueprint(characters_bp)
 
     print("Effective DB URI:", app.config["SQLALCHEMY_DATABASE_URI"])
