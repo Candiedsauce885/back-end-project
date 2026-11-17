@@ -19,10 +19,12 @@ class Config:
     if jwt_secret is None:
         raise RuntimeError("JWT_SECRET is required but not set. Define it in .env or the enviorment")
     JWT_SECRET = jwt_secret
+    JWT_LIFETIME_MINUTES = 60
     CACHE_TYPE = "SimpleCache"
     CACHE_DEFAULT_TIMEOUT = 30
 class DevelopmentConfig(Config):
     DEBUG = True
+    SQLALCHEMY_DATABASE_URI = "sqlite:///dev.db"
 
 
 

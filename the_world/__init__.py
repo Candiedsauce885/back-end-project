@@ -1,4 +1,5 @@
 from flask import Flask 
+from .extensions import db
 
 from .config import DevelopmentConfig, TestingConfig, ProductionConfig, Config
 
@@ -21,12 +22,30 @@ def create_app(config_name="development"):
     migrate.init_app(app, db)
     print("create_app called with config_name", config_name)
 
+    with app.app_context():
+        from .extensions import db
+        from the_world.models import Users
+        from werkzeug.security import check_password_hash
+        import jwt
+
+        token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6InBsYXllciIsImV4cCI6MTc5NDkxMjM0NH0.EW1hj-OEPCFj4GebygzozgbW9LYG8tVsO3ie_NS3e2Y"
+        decode = jwt.decode(token, options={"verify_signature": False})
+        print(decode)
+        
+        print("DB URL:", db.engine.url)
+
+    
+
     from .models import characters_bp
     from .routes.health import health_bp
+    from .routes.user import user_bp
 
     app.register_blueprint(health_bp)
     app.register_blueprint(characters_bp)
+    app.register_blueprint(user_bp)
+    
 
     print("Effective DB URI:", app.config["SQLALCHEMY_DATABASE_URI"])
+    
 
     return app
