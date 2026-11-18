@@ -2,7 +2,7 @@ from .extensions import db
 from flask import Blueprint
 from datetime import datetime, timedelta
 
-characters_bp = Blueprint("characters", __name__)
+
 
 class Characters(db.Model):
     __tablename__ = "characters"
@@ -18,7 +18,7 @@ class Users(db.Model):
     email = db.Column(db.String, nullable=False, unique=True)
     password_hash = db.Column(db.String, nullable=False)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    # role = db.Column(db.String, nullable=False, default="user")
+    role = db.Column(db.String, nullable=False, default="player")
 
 
 

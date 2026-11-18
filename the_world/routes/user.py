@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify, current_app, g
 from the_world.models import Users
 from the_world.extensions import db
 from sqlalchemy.exc import IntegrityError
@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from functools import wraps
 import jwt
 from jwt import ExpiredSignatureError
+from the_world.auth import token_required
 
 user_bp = Blueprint("Users", __name__)
 
@@ -103,6 +104,7 @@ def login():
                 "username": user.username,
                 "email": user.email,
                 "token": token,
+                "role" : user.role,
             }
         ), 200
     
@@ -110,4 +112,51 @@ def login():
     return jsonify({"error": "invalid credentials"}), 401
 
 
+@user_bp.route("/profile", methods=["GET"])
+@token_required
+def my_profile():
+    user = g.current_user
+    return jsonify({
+          "id": user["id"],
+          "username": user["username"],
+          "email": user["email"],
+          "created_at": user["created_at"],
+          "role": user["role"]
+             }), 200
 
+
+@user_bp.route("/profile", methods=["PATCH"])
+@token_required
+def change_username():
+    user = g.current_user
+    data = request.get_json(silent=True) or {}
+    new_username = data.get("username")
+
+    if not new_username:
+        return jsonify({"error": "username is required"}), 400
+
+    existing_user = Users.query.filter_by(username=new_username).first()
+    if existing_user:
+        return jsonify({"error": "username is already taken"}), 409
+
+    user_record = Users.query.get(user["id"])
+    user_record.username = new_username
+    db.session.commit()
+
+    return jsonify({
+        "id": user_record.id,
+        "username": user_record.username,
+        "email": user_record.email,
+        "created_at": user_record.created_at.isoformat()
+    }), 200
+
+
+@user_bp.route("/admin/ping", methods=["GET"])
+@token_required
+def admin_ping():
+    user = g.current_user
+    if user["role"] != "admin":
+        return jsonify({"error": "Player cannot access"}), 403
+    
+
+    return jsonify({"message": "Admin access granted"}), 200

@@ -36,7 +36,7 @@ def create_app(config_name="development"):
 
     
 
-    from .models import characters_bp
+    from .routes.characters import characters_bp
     from .routes.health import health_bp
     from .routes.user import user_bp
 
