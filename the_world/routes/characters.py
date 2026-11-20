@@ -41,3 +41,36 @@ def get_character(character_id):
     if not character:
         return jsonify({"error": "Character not found"}), 404
     return jsonify({"id": character.id, "race": character.race, "character_class": character.character_class, "name": character.name}), 200
+
+
+@characters_bp.route("/characters/<int:character_id>", methods=["PATCH"])
+@token_required
+def update_character(character_id):
+    character = Characters.query.filter(Characters.id == character_id, Characters.user_id == g.current_user["id"]).first()
+    if not character:
+        return jsonify({"error": "Character not found"}), 404
+
+    data = request.get_json()
+    if not data:
+        return jsonify({"error": "No data provided"}), 400
+
+    if "race" in data:
+        character.race = data["race"]
+    if "character_class" in data:
+        character.character_class = data["character_class"]
+    if "name" in data:
+        character.name = data["name"]
+
+    db.session.commit()
+    return jsonify({"id": character.id, "race": character.race, "character_class": character.character_class, "name": character.name}), 200
+
+@characters_bp.route("/characters/<int:character_id>", methods=["DELETE"])
+@token_required
+def delete_character(character_id):
+    character = Characters.query.filter(Characters.id == character_id, Characters.user_id == g.current_user["id"]).first()
+    if not character:
+        return jsonify({"error": "Character not found"}), 404
+
+    db.session.delete(character)
+    db.session.commit()
+    return jsonify({"message": "Character deleted successfully"}), 200
