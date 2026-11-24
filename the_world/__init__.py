@@ -40,6 +40,25 @@ def create_app(config_name="development"):
     from .routes.health import health_bp
     from .routes.user import user_bp
 
+    @app.errorhandler(404)
+    def not_found_error(error):
+        return {"error": "Resource not found"}, 404
+    @app.errorhandler(500)
+    def internal_error(error):  
+        return {"error": "Internal server error"}, 500
+    @app.errorhandler(400)
+    def bad_request_error(error):   
+        return {"error": "Bad request"}, 400
+    @app.errorhandler(401)
+    def unauthorized_error(error):
+        return {"error": "Unauthorized"}, 401   
+    @app.errorhandler(403)
+    def forbidden_error(error):
+        return {"error": "Forbidden"}, 403  
+    @app.errorhandler(405)
+    def method_not_allowed_error(error):
+        return {"error": "Method not allowed"}, 405
+
     app.register_blueprint(health_bp)
     app.register_blueprint(characters_bp)
     app.register_blueprint(user_bp)

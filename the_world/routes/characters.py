@@ -12,10 +12,35 @@ characters_bp = Blueprint("characters", __name__)
 @characters_bp.route("/characters", methods=["GET"])
 @token_required
 def get_characters():
-    characters = Characters.query.filter(Characters.user_id == g.current_user["id"]).all()
-    characters_list = [{"id": character.id, "race": character.race, "character_class": character.character_class, "name": character.name} for character in characters]
+    characters = Characters.query.filter(Characters.user_id == g.current_user["id"]).order_by(Characters.id.asc())
+    page = request.args.get("page", 1, type=int)
+    per_page = request.args.get("per_page", 10, type=int)
+    if page is None or per_page is None:
+            return jsonify({"error": "Missing pagination parameters"}), 400 
+    else:
+        if page < 1 or per_page < 1:
+            return jsonify({"error": "Invalid pagination parameters"}), 400
+        if per_page > 50:
+            return jsonify({"error": "per_page cannot exceed 50"}), 400 
+    total = characters.count()
+    if total == 0:
+        pages = 0
+    else:
+        pages = (total + per_page - 1) // per_page
+
+    offset = (page - 1) * per_page
+    page_characters = characters.offset(offset).limit(per_page).all()
+
+    characters_list = [{"id": character.id, "race": character.race, "character_class": character.character_class, "name": character.name} for character in page_characters]
+    response = {
+        "characters": characters_list,
+        "total": total,
+        "pages": pages,
+        "page": page,
+        "per_page": per_page
+    }
     print("CURRENT USER:", g.current_user)
-    return jsonify(characters_list), 200
+    return jsonify(response), 200
 
 @characters_bp.route("/characters", methods=["POST"])
 @token_required
@@ -37,18 +62,23 @@ def create_character():
 @characters_bp.route("/characters/<int:character_id>", methods=["GET"])
 @token_required
 def get_character(character_id):
-    character = Characters.query.filter(Characters.id == character_id, Characters.user_id == g.current_user["id"]).first()
+    character = Characters.query.filter(Characters.id == character_id).first()
     if not character:
         return jsonify({"error": "Character not found"}), 404
+    if character.user_id != g.current_user["id"]:
+        return jsonify({"error": "Unauthorized access"}), 403
+
     return jsonify({"id": character.id, "race": character.race, "character_class": character.character_class, "name": character.name}), 200
 
 
 @characters_bp.route("/characters/<int:character_id>", methods=["PATCH"])
 @token_required
 def update_character(character_id):
-    character = Characters.query.filter(Characters.id == character_id, Characters.user_id == g.current_user["id"]).first()
+    character = Characters.query.filter(Characters.id == character_id).first()
     if not character:
         return jsonify({"error": "Character not found"}), 404
+    if character.user_id != g.current_user["id"]:
+        return jsonify({"error": "Unauthorized access"}), 403
 
     data = request.get_json()
     if not data:
@@ -67,10 +97,11 @@ def update_character(character_id):
 @characters_bp.route("/characters/<int:character_id>", methods=["DELETE"])
 @token_required
 def delete_character(character_id):
-    character = Characters.query.filter(Characters.id == character_id, Characters.user_id == g.current_user["id"]).first()
+    character = Characters.query.filter(Characters.id == character_id).first()
     if not character:
         return jsonify({"error": "Character not found"}), 404
-
+    if character.user_id != g.current_user["id"]:
+        return jsonify({"error": "Unauthorized access"}), 403
     db.session.delete(character)
     db.session.commit()
     return jsonify({"message": "Character deleted successfully"}), 200

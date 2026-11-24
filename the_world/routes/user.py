@@ -10,7 +10,7 @@ import jwt
 from jwt import ExpiredSignatureError
 from the_world.auth import token_required
 
-user_bp = Blueprint("Users", __name__)
+user_bp = Blueprint("users", __name__)
 
 @user_bp.route("/register", methods=["POST"])
 def register():
