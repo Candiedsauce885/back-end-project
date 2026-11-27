@@ -24,7 +24,7 @@ class Config:
     CACHE_DEFAULT_TIMEOUT = 30
 class DevelopmentConfig(Config):
     DEBUG = True
-    SQLALCHEMY_DATABASE_URI = "sqlite:///dev.db"
+    
 
 
 
@@ -35,3 +35,5 @@ class TestingConfig(Config):
 
 class ProductionConfig(Config):
     DEBUG = False
+    class ProductionConfig(Config):
+    
