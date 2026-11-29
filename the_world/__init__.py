@@ -59,6 +59,7 @@ def create_app(config_name="development"):
     def method_not_allowed_error(error):
         return {"error": "Method not allowed"}, 405
 
+    print("Registering health_bp")
     app.register_blueprint(health_bp)
     app.register_blueprint(characters_bp)
     app.register_blueprint(user_bp)
