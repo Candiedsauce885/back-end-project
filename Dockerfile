@@ -7,5 +7,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . /app
 
 ENV PORT=8000
+EXPOSE 8000
 
 CMD gunicorn --bind 0.0.0.0:${PORT} "the_world:create_app()"
